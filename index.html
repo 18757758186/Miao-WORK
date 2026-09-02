@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZZmiaoZZ 工具箱</title>
+  <style>
+    :root {
+      --ink: #17231f;
+      --muted: #6d7974;
+      --green: #087a55;
+      --green-dark: #055c40;
+      --mint: #e9f6ef;
+      --line: #dfe8e2;
+      --bg: #f6f8f5;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    .page {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 10px;
+      color: white;
+      background: var(--green);
+      font-size: 18px;
+    }
+
+    .github-link {
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .github-link:hover {
+      color: var(--green);
+    }
+
+    .hero {
+      padding: 72px 0 48px;
+    }
+
+    .eyebrow {
+      margin-bottom: 14px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      max-width: 700px;
+      margin: 0;
+      font-family: Georgia, "Noto Serif SC", serif;
+      font-size: clamp(38px, 7vw, 68px);
+      line-height: 1.08;
+      letter-spacing: -2px;
+      font-weight: 600;
+    }
+
+    .hero p {
+      max-width: 580px;
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .section-title {
+      margin: 0 0 18px;
+      font-size: 17px;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      padding-bottom: 80px;
+    }
+
+    .tool-card {
+      display: flex;
+      min-height: 210px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: var(--ink);
+      background: var(--white);
+      box-shadow: 0 14px 35px rgba(28, 58, 45, .07);
+      text-decoration: none;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .tool-card:hover {
+      border-color: #8ebca8;
+      box-shadow: 0 18px 42px rgba(28, 58, 45, .12);
+      transform: translateY(-4px);
+    }
+
+    .tool-icon {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      margin-bottom: 28px;
+      border-radius: 13px;
+      color: var(--green);
+      background: var(--mint);
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .tool-card h3 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .tool-card p {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .tool-action {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 24px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .coming-soon {
+      cursor: default;
+      background: #fbfcfb;
+    }
+
+    .coming-soon:hover {
+      border-color: var(--line);
+      box-shadow: 0 14px 35px rgba(28, 58, 45, .07);
+      transform: none;
+    }
+
+    .coming-soon .tool-icon {
+      color: #84918b;
+      background: #edf1ee;
+    }
+
+    .coming-soon .tool-action {
+      color: #8a9590;
+    }
+
+    footer {
+      padding: 22px 0 30px;
+      border-top: 1px solid var(--line);
+      color: #8c9792;
+      font-size: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 22px, 1080px);
+      }
+
+      header {
+        padding: 16px 0;
+      }
+
+      .github-link {
+        display: none;
+      }
+
+      .hero {
+        padding: 56px 0 38px;
+      }
+
+      h1 {
+        letter-spacing: -1px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="./">
+        <span class="brand-mark">Z</span>
+        <span>ZZmiaoZZ 工具箱</span>
+      </a>
+
+      <a
+        class="github-link"
+        href="https://github.com/ZZmiaoZZ/tools"
+        target="_blank"
+        rel="noopener"
+      >
+        GitHub 项目
+      </a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">PERSONAL TOOLBOX</div>
+        <h1>简单、实用的<br>个人工具集合。</h1>
+        <p>
+          当前提供电商商品链接净化工具，后续可以继续添加更多工作效率工具。
+        </p>
+      </section>
+
+      <section aria-labelledby="tools-title">
+        <h2 class="section-title" id="tools-title">工具</h2>
+
+        <div class="tools-grid">
+          <a class="tool-card" href="./LinkSlim.html">
+            <div>
+              <div class="tool-icon">↗</div>
+              <h3>LinkSlim</h3>
+              <p>
+                简化 Amazon、eBay、美客多、Allegro.pl 等电商商品链接，
+                自动去除标题、广告和追踪参数。
+              </p>
+            </div>
+
+            <div class="tool-action">
+              打开工具 <span aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <div class="tool-card coming-soon">
+            <div>
+              <div class="tool-icon">+</div>
+              <h3>更多工具</h3>
+              <p>后续添加新的个人工作工具。</p>
+            </div>
+
+            <div class="tool-action">即将上线</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      ZZmiaoZZ · Personal Tools
+    </footer>
+  </div>
+</body>
+</html>
