@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="在浏览器本地清理 Amazon、eBay 等电商平台的冗长商品链接。" />
+    <title>LinkSlim — 电商链接净化器</title>
+    <style>
+:root {
+  --ink: #15211d;
+  --muted: #68736f;
+  --line: #dce4df;
+  --green: #0a7a55;
+  --green-dark: #075d42;
+  --mint: #e9f6ef;
+  --cream: #f7f8f4;
+  --white: #ffffff;
+  --danger: #b34b45;
+  font-family: Inter, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, textarea, input { font: inherit; }
+button { cursor: pointer; }
+.page-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(24px, calc((100vw - 1080px) / 2)); border-bottom: 1px solid rgba(21,33,29,.08); background: rgba(247,248,244,.86); backdrop-filter: blur(12px); }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 20px; font-weight: 750; letter-spacing: -.4px; }
+.brand-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: white; background: var(--green); box-shadow: 0 6px 16px rgba(10,122,85,.18); }
+.brand-mark svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.privacy-pill { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #426158; background: #edf3ef; border-radius: 999px; font-size: 13px; }
+.privacy-pill span { width: 7px; height: 7px; border-radius: 50%; background: #24a675; box-shadow: 0 0 0 3px rgba(36,166,117,.12); }
+main { width: min(920px, calc(100% - 32px)); margin: 0 auto; flex: 1; }
+.hero { text-align: center; padding: 68px 16px 38px; }
+.eyebrow { color: var(--green); font-size: 12px; letter-spacing: 2.1px; font-weight: 800; margin-bottom: 17px; }
+.hero h1 { margin: 0; font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(36px, 5.7vw, 60px); line-height: 1.1; letter-spacing: -2px; font-weight: 600; }
+.hero h1 span { color: var(--green); }
+.hero p { max-width: 610px; margin: 20px auto 0; color: var(--muted); font-size: 16px; line-height: 1.8; }
+.tool-card, .results-card { background: var(--white); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 18px 50px rgba(31,55,45,.07); }
+.tool-card { padding: 27px; }
+.tool-heading, .results-heading, .action-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.tool-heading { margin-bottom: 15px; }
+h2 { margin: 0; font-size: 17px; letter-spacing: -.2px; }
+.tool-heading p, .results-heading p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+.text-button { border: 0; padding: 8px; background: transparent; color: var(--green); font-size: 13px; font-weight: 650; }
+.text-button:hover { color: var(--green-dark); text-decoration: underline; }
+.input-wrap { position: relative; }
+textarea { width: 100%; min-height: 168px; resize: vertical; padding: 18px 62px 18px 18px; color: var(--ink); border: 1px solid #ccd7d1; border-radius: 12px; outline: none; background: #fbfcfa; line-height: 1.6; font-size: 14px; transition: border-color .15s, box-shadow .15s; }
+textarea:focus { border-color: #65a98e; box-shadow: 0 0 0 4px rgba(10,122,85,.09); }
+textarea::placeholder { color: #99a39f; }
+.clear-button { position: absolute; right: 12px; top: 12px; width: 42px; height: 42px; display: none; place-items: center; border: 1px solid #cbd8d1; border-radius: 11px; color: #4f655d; background: #e7eeea; box-shadow: 0 3px 9px rgba(31,55,45,.08); transition: color .15s, background .15s, border-color .15s, transform .15s; }
+.clear-button.visible { display: grid; }
+.clear-button:hover { color: white; border-color: var(--green); background: var(--green); transform: translateY(-1px); }
+.clear-button:focus-visible { outline: 3px solid rgba(10,122,85,.2); outline-offset: 2px; }
+.clear-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; }
+.action-row { margin-top: 18px; }
+.option { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 13px; }
+.option input { width: 16px; height: 16px; accent-color: var(--green); }
+.primary-button, .secondary-button, .copy-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border-radius: 10px; font-weight: 700; transition: transform .15s, background .15s, border-color .15s; }
+.primary-button { min-width: 148px; padding: 12px 20px; border: 1px solid var(--green); color: white; background: var(--green); box-shadow: 0 8px 18px rgba(10,122,85,.19); }
+.primary-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+.primary-button svg, .secondary-button svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.results-card { margin-top: 20px; padding: 25px 27px 12px; }
+.results-card[hidden] { display: none; }
+.results-heading { padding-bottom: 18px; }
+.secondary-button { min-height: 42px; padding: 10px 17px; border: 1px solid #8fbbaa; color: var(--green-dark); background: var(--mint); box-shadow: 0 3px 9px rgba(10,122,85,.08); font-size: 13px; }
+.secondary-button:hover { color: white; border-color: var(--green); background: var(--green); transform: translateY(-1px); }
+.secondary-button:focus-visible { outline: 3px solid rgba(10,122,85,.2); outline-offset: 2px; }
+.results-list { border-top: 1px solid #e5ebe7; }
+.result-item { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; gap: 13px; align-items: center; padding: 17px 1px; border-bottom: 1px solid #edf0ee; }
+.result-item:last-child { border-bottom: 0; }
+.platform-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px; color: var(--green); background: var(--mint); font-weight: 800; font-size: 14px; text-transform: uppercase; }
+.result-content { min-width: 0; }
+.result-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.result-meta strong { font-size: 13px; }
+.status-badge { padding: 2px 7px; border-radius: 999px; color: var(--green); background: var(--mint); font-size: 10px; font-weight: 700; }
+.status-badge.unchanged { color: #69736f; background: #edf0ee; }
+.status-badge.error { color: var(--danger); background: #f9e9e7; }
+.clean-url { color: #355f50; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Cascadia Code", Consolas, monospace; font-size: 13px; }
+.copy-button { min-width: 82px; min-height: 42px; padding: 10px 17px; border: 1px solid #8fbbaa; color: var(--green-dark); background: var(--mint); box-shadow: 0 3px 9px rgba(10,122,85,.08); font-size: 13px; }
+.copy-button:hover { color: white; border-color: var(--green); background: var(--green); transform: translateY(-1px); }
+.copy-button:focus-visible { outline: 3px solid rgba(10,122,85,.2); outline-offset: 2px; }
+.copy-button:disabled { cursor: not-allowed; opacity: .45; }
+.platforms { text-align: center; padding: 34px 0 45px; }
+.platforms > p { margin: 0 0 18px; color: #87908d; font-size: 11px; letter-spacing: 1.3px; font-weight: 700; text-transform: uppercase; }
+.platform-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 25px; color: #69746f; font-size: 13px; }
+.platform-list span { display: flex; align-items: center; gap: 7px; }
+.platform-list b { width: 23px; height: 23px; display: grid; place-items: center; border-radius: 7px; color: #527065; background: #e7ece8; font-family: Georgia, serif; }
+footer { padding: 20px; border-top: 1px solid rgba(21,33,29,.08); color: #929a97; text-align: center; font-size: 12px; }
+.toast { position: fixed; left: 50%; bottom: 28px; z-index: 10; padding: 11px 17px; border-radius: 10px; color: white; background: #17352b; box-shadow: 0 10px 28px rgba(0,0,0,.18); font-size: 13px; opacity: 0; transform: translate(-50%, 15px); pointer-events: none; transition: .2s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 640px) {
+  .topbar { height: 64px; padding: 0 16px; }
+  .privacy-pill { font-size: 0; padding: 8px; }
+  .privacy-pill span { margin: 0; }
+  main { width: min(100% - 22px, 920px); }
+  .hero { padding: 48px 4px 30px; }
+  .hero h1 { letter-spacing: -1.3px; }
+  .hero p { font-size: 14px; }
+  .tool-card, .results-card { padding: 20px 16px; border-radius: 16px; }
+  .tool-heading p { display: none; }
+  .action-row { align-items: stretch; flex-direction: column; }
+  .primary-button { width: 100%; }
+  .results-heading { align-items: flex-start; }
+  .result-item { grid-template-columns: 38px minmax(0,1fr); }
+  .platform-icon { width: 36px; height: 36px; }
+  .copy-button { grid-column: 2; justify-self: start; }
+}
+
+    </style>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="LinkSlim 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img"><path d="M9.3 14.7l5.4-5.4M7.8 17.8l-1.6 1.6a3.7 3.7 0 01-5.2-5.2l3.4-3.4A3.7 3.7 0 019.6 10M16.2 6.2l1.6-1.6A3.7 3.7 0 0123 9.8l-3.4 3.4a3.7 3.7 0 01-5.2.8"/></svg>
+          </span>
+          <span>LinkSlim</span>
+        </a>
+        <div class="privacy-pill"><span></span> 本地处理 · 数据不上传</div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="eyebrow">E-COMMERCE URL CLEANER</div>
+          <h1>让商品链接，<span>只保留必要信息。</span></h1>
+          <p>自动识别商品 ID，去除搜索词、广告标记和追踪参数。简洁、快速，也更适合分享。</p>
+        </section>
+
+        <section class="tool-card" aria-labelledby="tool-title">
+          <div class="tool-heading">
+            <div>
+              <h2 id="tool-title">粘贴原始链接</h2>
+              <p>每行一个链接，也支持直接粘贴一段包含链接的文本</p>
+            </div>
+            <button id="exampleButton" class="text-button" type="button">试用示例</button>
+          </div>
+
+          <div class="input-wrap">
+            <textarea id="urlInput" rows="7" spellcheck="false" placeholder="在这里粘贴 Amazon、eBay 或其他商品链接…" aria-label="原始链接"></textarea>
+            <button id="clearButton" class="clear-button" type="button" aria-label="清空输入" title="清空">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+
+          <div class="action-row">
+            <div class="option">
+              <input id="genericCleanup" type="checkbox" checked />
+              <label for="genericCleanup">其他网站也清除常见追踪参数</label>
+            </div>
+            <button id="cleanButton" class="primary-button" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L20 4M15 4h5v5M4 15v5h5"/></svg>
+              净化链接
+            </button>
+          </div>
+        </section>
+
+        <section id="resultsSection" class="results-card" aria-live="polite" hidden>
+          <div class="results-heading">
+            <div>
+              <h2>处理结果</h2>
+              <p id="summaryText"></p>
+            </div>
+            <button id="copyAllButton" class="secondary-button" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>
+              全部复制
+            </button>
+          </div>
+          <div id="resultsList" class="results-list"></div>
+        </section>
+
+        <section class="platforms" aria-labelledby="platform-title">
+          <p id="platform-title">已针对这些平台优化</p>
+          <div class="platform-list">
+            <span><b>a</b> Amazon 全球站</span>
+            <span><b>e</b> eBay</span>
+            <span><b>✦</b> Walmart</span>
+            <span><b>A</b> AliExpress</span>
+            <span><b>E</b> Etsy</span>
+            <span><b>N</b> Newegg</span>
+            <span><b>M</b> Mercado Libre</span>
+            <span><b>A</b> Allegro.pl</span>
+          </div>
+        </section>
+      </main>
+
+      <footer>LinkSlim · 链接仅在你的浏览器中处理</footer>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script>
+(function (root) {
+  "use strict";
+
+  const TRACKING_PARAMS = new Set([
+    "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id",
+    "gclid", "dclid", "fbclid", "msclkid", "yclid", "mc_cid", "mc_eid", "ref",
+    "ref_", "tag", "ascsubtag", "linkcode", "camp", "creative", "creativeasin",
+    "aff_fcid", "aff_fsk", "aff_platform", "sk", "spm", "scm", "algo_exp_id",
+    "algo_pvid", "gatewayadapt", "pdp_npi", "gps-id", "device", "mkevt", "mkcid",
+    "mkrid", "siteid", "customid", "toolid", "hash", "var", "irclickid"
+  ]);
+
+  function normalizedUrl(input) {
+    let value = String(input || "").trim().replace(/^[<\[(]+|[>\])，,。；;]+$/g, "");
+    if (!/^https?:\/\//i.test(value)) value = "https://" + value;
+    return new URL(value);
+  }
+
+  function hostMatches(host, name) {
+    return host === name || host.endsWith("." + name);
+  }
+
+  function amazonRule(url) {
+    if (!/(^|\.)amazon\.(com|ca|com\.mx|com\.br|co\.uk|de|fr|it|es|nl|pl|se|com\.be|co\.jp|in|com\.au|sg|ae|sa|com\.tr)$/i.test(url.hostname)) return null;
+    const pathMatch = url.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d|product-reviews)\/([A-Z0-9]{10})(?:[/?]|$)/i);
+    const queryAsin = url.searchParams.get("asin") || url.searchParams.get("ASIN");
+    const asin = pathMatch?.[1] || (queryAsin && /^[A-Z0-9]{10}$/i.test(queryAsin) ? queryAsin : null);
+    if (!asin) return { platform: "Amazon", icon: "a", url: cleanGeneric(url), matched: false };
+    return { platform: "Amazon", icon: "a", url: `${url.protocol}//${url.hostname}/dp/${asin.toUpperCase()}`, matched: true, id: asin.toUpperCase() };
+  }
+
+  function ebayRule(url) {
+    if (!/(^|\.)ebay\.[a-z.]+$/i.test(url.hostname)) return null;
+    const pathMatch = url.pathname.match(/\/(?:itm\/(?:[^/]+\/)?|p\/)(\d{9,15})(?:[/?]|$)/i);
+    const itemId = pathMatch?.[1] || url.searchParams.get("item") || url.searchParams.get("itemid");
+    if (!itemId || !/^\d{9,15}$/.test(itemId)) return { platform: "eBay", icon: "e", url: cleanGeneric(url), matched: false };
+    return { platform: "eBay", icon: "e", url: `${url.protocol}//${url.hostname}/itm/${itemId}`, matched: true, id: itemId };
+  }
+
+  function walmartRule(url) {
+    if (!hostMatches(url.hostname, "walmart.com")) return null;
+    const match = url.pathname.match(/\/ip\/(?:[^/]+\/)?(\d+)(?:[/?]|$)/i);
+    if (!match) return { platform: "Walmart", icon: "✦", url: cleanGeneric(url), matched: false };
+    return { platform: "Walmart", icon: "✦", url: `${url.protocol}//${url.hostname}/ip/${match[1]}`, matched: true, id: match[1] };
+  }
+
+  function aliexpressRule(url) {
+    if (!/(^|\.)aliexpress\.(com|us)$/i.test(url.hostname)) return null;
+    const match = url.pathname.match(/\/(?:item|i)\/(\d+)\.html/i);
+    if (!match) return { platform: "AliExpress", icon: "A", url: cleanGeneric(url), matched: false };
+    return { platform: "AliExpress", icon: "A", url: `${url.protocol}//${url.hostname}/item/${match[1]}.html`, matched: true, id: match[1] };
+  }
+
+  function etsyRule(url) {
+    if (!hostMatches(url.hostname, "etsy.com")) return null;
+    const match = url.pathname.match(/\/listing\/(\d+)(?:[/?]|$)/i);
+    if (!match) return { platform: "Etsy", icon: "E", url: cleanGeneric(url), matched: false };
+    return { platform: "Etsy", icon: "E", url: `${url.protocol}//${url.hostname}/listing/${match[1]}`, matched: true, id: match[1] };
+  }
+
+  function neweggRule(url) {
+    if (!/(^|\.)newegg\.(com|ca)$/i.test(url.hostname)) return null;
+    const match = url.pathname.match(/\/p\/(N82E\d+|[A-Z0-9-]{8,})(?:[/?]|$)/i);
+    if (!match) return { platform: "Newegg", icon: "N", url: cleanGeneric(url), matched: false };
+    return { platform: "Newegg", icon: "N", url: `${url.protocol}//${url.hostname}/p/${match[1]}`, matched: true, id: match[1] };
+  }
+
+  function mercadoLibreRule(url) {
+    // Mercado Libre uses country-specific domains and item codes such as MLM-123456789.
+    if (!/(^|\.)mercado(?:libre|livre)\.(com\.(mx|ar|br|co|cl|uy|pe|ve|ec|bo|py)|mx|ar|br|co|cl|uy|pe|ve|ec|bo|py)$/i.test(url.hostname)) return null;
+    const match = url.pathname.match(/\/(ML[A-Z]-\d+)(?:[-/?]|$)/i);
+    // Product pages often use /up/MLMU...; this universal-product URL remains
+    // usable without the long title or pdp_filters query string.
+    const upMatch = url.pathname.match(/\/up\/(ML[A-Z]+\d+)/i);
+    if (upMatch) {
+      const cleanPath = `${url.protocol}//${url.hostname}/up/${upMatch[1].toUpperCase()}`;
+      return { platform: "Mercado Libre", icon: "M", url: cleanPath, matched: true, id: upMatch[1].toUpperCase() };
+    }
+    const directId = match?.[1]?.toUpperCase();
+    if (!directId) return { platform: "Mercado Libre", icon: "M", url: cleanGeneric(url), matched: false };
+    return { platform: "Mercado Libre", icon: "M", url: `${url.protocol}//${url.hostname}/${directId}`, matched: true, id: directId };
+  }
+
+  function allegroRule(url) {
+    if (!/(^|\.)allegro\.pl$/i.test(url.hostname)) return null;
+    // Offer IDs may be in /oferta/... URLs or in product-page offerId parameters.
+    const pathMatch = url.pathname.match(/\/oferta\/(?:[^/?-]+(?:-[^/?-]+)*-)?(\d{7,14})(?:[/?]|$)/i);
+    const queryId = url.searchParams.get("offerId");
+    const offerId = /^\d{7,14}$/.test(queryId || "") ? queryId : pathMatch?.[1];
+    if (!offerId) return { platform: "Allegro", icon: "A", url: cleanGeneric(url), matched: false };
+    return { platform: "Allegro", icon: "A", url: `${url.protocol}//${url.hostname}/oferta/${offerId}`, matched: true, id: offerId };
+  }
+
+  function cleanGeneric(inputUrl) {
+    const url = inputUrl instanceof URL ? new URL(inputUrl.href) : normalizedUrl(inputUrl);
+    const keys = [...url.searchParams.keys()];
+    keys.forEach((key) => {
+      const lower = key.toLowerCase();
+      if (TRACKING_PARAMS.has(lower) || lower.startsWith("utm_") || lower.startsWith("trk")) {
+        url.searchParams.delete(key);
+      }
+    });
+    url.hash = "";
+    return url.href.replace(/\?$/, "").replace(/\/$/, url.pathname === "/" ? "/" : "");
+  }
+
+  function cleanUrl(input, options = {}) {
+    const original = String(input || "").trim();
+    try {
+      const parsed = normalizedUrl(original);
+      const rules = [amazonRule, ebayRule, walmartRule, aliexpressRule, etsyRule, neweggRule, mercadoLibreRule, allegroRule];
+      for (const rule of rules) {
+        const result = rule(parsed);
+        if (result) return { ...result, original, changed: result.url !== parsed.href };
+      }
+      const cleaned = options.genericCleanup === false ? parsed.href : cleanGeneric(parsed);
+      return { platform: parsed.hostname.replace(/^www\./, ""), icon: "↗", url: cleaned, original, matched: false, changed: cleaned !== parsed.href };
+    } catch (error) {
+      return { platform: "无法识别", icon: "!", url: "", original, matched: false, changed: false, error: "链接格式无效" };
+    }
+  }
+
+  function extractUrls(text) {
+    const lines = String(text || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    const candidates = [];
+    for (const line of lines) {
+      const matches = line.match(/https?:\/\/[^\s<>\]）】}，,。；;]+/gi);
+      if (matches) candidates.push(...matches.map((value) => value.replace(/[，,。；;）)】\]]+$/, "")));
+      else candidates.push(line);
+    }
+    return [...new Set(candidates)];
+  }
+
+  const api = { cleanUrl, cleanGeneric, extractUrls };
+  root.LinkSlim = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+    </script>
+    <script>
+(function () {
+  "use strict";
+
+  const input = document.getElementById("urlInput");
+  const cleanButton = document.getElementById("cleanButton");
+  const clearButton = document.getElementById("clearButton");
+  const exampleButton = document.getElementById("exampleButton");
+  const genericCleanup = document.getElementById("genericCleanup");
+  const resultsSection = document.getElementById("resultsSection");
+  const resultsList = document.getElementById("resultsList");
+  const summaryText = document.getElementById("summaryText");
+  const copyAllButton = document.getElementById("copyAllButton");
+  const toast = document.getElementById("toast");
+  let currentResults = [];
+  let toastTimer;
+
+  const example = "https://www.amazon.com/Hydraulic-Steering-A0034662401-A0034-662401-2003-2006/dp/B0FRMS9S4H/ref=sr_1_1_sspa?crid=2872SIWSJRJ65&dib_tag=se&keywords=A0034662401&qid=1786515852&sr=8-1-spons&psc=1";
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+
+  async function copyText(value) {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch (_) {
+      const helper = document.createElement("textarea");
+      helper.value = value;
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      document.execCommand("copy");
+      helper.remove();
+    }
+  }
+
+  function updateClearButton() {
+    clearButton.classList.toggle("visible", input.value.length > 0);
+  }
+
+  function renderResults() {
+    resultsList.textContent = "";
+    const valid = currentResults.filter((item) => !item.error);
+    const changed = valid.filter((item) => item.changed).length;
+    summaryText.textContent = `共 ${currentResults.length} 条 · ${changed} 条已精简`;
+    copyAllButton.disabled = valid.length === 0;
+
+    currentResults.forEach((result, index) => {
+      const item = document.createElement("article");
+      item.className = "result-item";
+
+      const icon = document.createElement("div");
+      icon.className = "platform-icon";
+      icon.textContent = result.icon;
+
+      const content = document.createElement("div");
+      content.className = "result-content";
+      const meta = document.createElement("div");
+      meta.className = "result-meta";
+      const name = document.createElement("strong");
+      name.textContent = result.platform;
+      const badge = document.createElement("span");
+      badge.className = `status-badge ${result.error ? "error" : result.changed ? "" : "unchanged"}`;
+      badge.textContent = result.error ? "格式错误" : result.changed ? "已净化" : "无需修改";
+      meta.append(name, badge);
+      const url = document.createElement("div");
+      url.className = "clean-url";
+      url.title = result.url || result.original;
+      url.textContent = result.url || result.original;
+      content.append(meta, url);
+
+      const button = document.createElement("button");
+      button.className = "copy-button";
+      button.type = "button";
+      button.textContent = "复制";
+      button.disabled = !!result.error;
+      button.addEventListener("click", async () => {
+        await copyText(currentResults[index].url);
+        button.textContent = "已复制";
+        showToast("链接已复制");
+        setTimeout(() => { button.textContent = "复制"; }, 1400);
+      });
+
+      item.append(icon, content, button);
+      resultsList.appendChild(item);
+    });
+    resultsSection.hidden = false;
+    resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function processInput() {
+    const values = LinkSlim.extractUrls(input.value);
+    if (!values.length) {
+      input.focus();
+      showToast("请先粘贴一个商品链接");
+      return;
+    }
+    currentResults = values.map((value) => LinkSlim.cleanUrl(value, { genericCleanup: genericCleanup.checked }));
+    renderResults();
+  }
+
+  input.addEventListener("input", updateClearButton);
+  input.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") processInput();
+  });
+  cleanButton.addEventListener("click", processInput);
+  clearButton.addEventListener("click", () => {
+    input.value = "";
+    resultsSection.hidden = true;
+    currentResults = [];
+    updateClearButton();
+    input.focus();
+  });
+  exampleButton.addEventListener("click", () => {
+    input.value = example;
+    updateClearButton();
+    processInput();
+  });
+  copyAllButton.addEventListener("click", async () => {
+    const value = currentResults.filter((item) => !item.error).map((item) => item.url).join("\n");
+    await copyText(value);
+    showToast("全部链接已复制");
+  });
+})();
+
+    </script>
+  </body>
+</html>
